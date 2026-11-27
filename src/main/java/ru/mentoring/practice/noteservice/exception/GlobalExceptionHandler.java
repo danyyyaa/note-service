@@ -41,6 +41,13 @@ public class GlobalExceptionHandler {
         return buildError(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error");
     }
 
+    @ResponseStatus(HttpStatus.CONFLICT)
+    @ExceptionHandler(NoteLimitExceededException.class)
+    public ErrorResponse handleNoteLimit(NoteLimitExceededException ex) {
+        log.warn("Note limit exceeded: {}", ex.getMessage());
+        return buildError(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
     private ErrorResponse buildError(HttpStatus status, String message) {
         return ErrorResponse.builder()
                 .status(status.value())

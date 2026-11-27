@@ -14,4 +14,6 @@ public interface NoteRepository {
     void deleteNote(UUID id);
 
     NoteEntity updateNote(NoteEntity note);
+
+    long count();
 }

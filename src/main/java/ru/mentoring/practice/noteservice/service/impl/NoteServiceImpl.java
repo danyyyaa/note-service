@@ -4,8 +4,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import ru.mentoring.practice.noteservice.dto.NoteRequest;
 import ru.mentoring.practice.noteservice.entity.NoteEntity;
+import ru.mentoring.practice.noteservice.exception.NoteLimitExceededException;
 import ru.mentoring.practice.noteservice.exception.NoteNotFoundException;
 import ru.mentoring.practice.noteservice.mapper.NoteMapper;
+import ru.mentoring.practice.noteservice.property.NoteProperties;
 import ru.mentoring.practice.noteservice.repository.NoteRepository;
 import ru.mentoring.practice.noteservice.service.NoteService;
 
@@ -16,8 +18,8 @@ import java.util.UUID;
 public class NoteServiceImpl implements NoteService {
 
     private final NoteRepository noteRepository;
-
     private final NoteMapper noteMapper;
+    private final NoteProperties noteProperties;
 
     @Override
     public NoteEntity getNote(UUID id) {
@@ -27,6 +29,8 @@ public class NoteServiceImpl implements NoteService {
 
     @Override
     public NoteEntity createNote(NoteRequest request) {
+        validateNoteCount();
+
         NoteEntity entity = noteMapper.toEntity(request);
         return noteRepository.createNote(entity);
     }
@@ -46,5 +50,13 @@ public class NoteServiceImpl implements NoteService {
         noteMapper.updateEntity(request, entity);
 
         return noteRepository.updateNote(entity);
+    }
+
+    private void validateNoteCount() {
+        int maxCount = noteProperties.maxCount();
+
+        if (maxCount != -1 && noteRepository.count() >= maxCount) {
+            throw new NoteLimitExceededException("Note limit exceeded");
+        }
     }
 }

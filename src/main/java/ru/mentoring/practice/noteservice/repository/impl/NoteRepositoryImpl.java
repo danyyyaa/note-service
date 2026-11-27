@@ -36,4 +36,9 @@ public class NoteRepositoryImpl implements NoteRepository {
         notesMap.put(note.getId(), note);
         return notesMap.get(note.getId());
     }
+
+    @Override
+    public long count() {
+        return notesMap.size();
+    }
 }
