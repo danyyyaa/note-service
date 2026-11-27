@@ -1,5 +1,6 @@
 package ru.mentoring.practice.noteservice.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -34,7 +35,7 @@ public class NoteController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public NoteResponse createNote(@RequestBody NoteRequest note) {
+    public NoteResponse createNote(@RequestBody @Valid NoteRequest note) {
         return noteMapper.toResponse(noteService.createNote(note));
     }
 

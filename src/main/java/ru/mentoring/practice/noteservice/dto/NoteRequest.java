@@ -1,4 +1,10 @@
 package ru.mentoring.practice.noteservice.dto;
 
-public record NoteRequest(String text) {
+import jakarta.validation.constraints.NotBlank;
+
+public record NoteRequest(
+
+        @NotBlank
+        String text
+) {
 }

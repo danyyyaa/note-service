@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import ru.mentoring.practice.noteservice.dto.NoteRequest;
 import ru.mentoring.practice.noteservice.entity.NoteEntity;
-import ru.mentoring.practice.noteservice.exceptionl.NoteNotFoundException;
+import ru.mentoring.practice.noteservice.exception.NoteNotFoundException;
 import ru.mentoring.practice.noteservice.mapper.NoteMapper;
 import ru.mentoring.practice.noteservice.repository.NoteRepository;
 import ru.mentoring.practice.noteservice.service.NoteService;
@@ -33,6 +33,9 @@ public class NoteServiceImpl implements NoteService {
 
     @Override
     public void deleteNote(UUID id) {
+        noteRepository.getNote(id).orElseThrow(() ->
+                new NoteNotFoundException(String.format("note %s is not found", id)));
+
         noteRepository.deleteNote(id);
     }
 

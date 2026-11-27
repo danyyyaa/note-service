@@ -1,4 +1,4 @@
-package ru.mentoring.practice.noteservice.exceptionl;
+package ru.mentoring.practice.noteservice.exception;
 
 public class NoteNotFoundException extends NoteException {
 
