@@ -6,12 +6,16 @@ import ru.mentoring.practice.noteservice.dto.NoteRequest;
 import ru.mentoring.practice.noteservice.dto.NoteResponse;
 import ru.mentoring.practice.noteservice.entity.NoteEntity;
 
+import java.util.List;
+
 @Mapper(componentModel = "spring")
 public interface NoteMapper {
 
     NoteResponse toResponse(NoteEntity noteEntity);
 
     NoteEntity toEntity(NoteRequest noteRequest);
+
+    List<NoteResponse> toResponse(List<NoteEntity> notes);
 
     void updateEntity(NoteRequest request, @MappingTarget NoteEntity entity);
 

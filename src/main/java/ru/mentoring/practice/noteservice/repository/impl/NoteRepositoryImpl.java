@@ -4,6 +4,7 @@ import org.springframework.stereotype.Component;
 import ru.mentoring.practice.noteservice.entity.NoteEntity;
 import ru.mentoring.practice.noteservice.repository.NoteRepository;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -35,6 +36,11 @@ public class NoteRepositoryImpl implements NoteRepository {
     public NoteEntity updateNote(NoteEntity note) {
         notesMap.put(note.getId(), note);
         return notesMap.get(note.getId());
+    }
+
+    @Override
+    public List<NoteEntity> findAll() {
+        return List.copyOf(notesMap.values());
     }
 
     @Override

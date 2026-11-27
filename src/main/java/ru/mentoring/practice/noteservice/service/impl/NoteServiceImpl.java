@@ -11,6 +11,7 @@ import ru.mentoring.practice.noteservice.property.NoteProperties;
 import ru.mentoring.practice.noteservice.repository.NoteRepository;
 import ru.mentoring.practice.noteservice.service.NoteService;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -50,6 +51,11 @@ public class NoteServiceImpl implements NoteService {
         noteMapper.updateEntity(request, entity);
 
         return noteRepository.updateNote(entity);
+    }
+
+    @Override
+    public List<NoteEntity> findAll() {
+        return noteRepository.findAll();
     }
 
     private void validateNoteCount() {
