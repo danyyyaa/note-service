@@ -30,4 +30,10 @@ public class NoteRepositoryImpl implements NoteRepository {
     public void deleteNote(UUID id) {
         notesMap.remove(id);
     }
+
+    @Override
+    public NoteEntity updateNote(NoteEntity note) {
+        notesMap.put(note.getId(), note);
+        return notesMap.get(note.getId());
+    }
 }

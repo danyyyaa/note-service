@@ -12,4 +12,6 @@ public interface NoteRepository {
     NoteEntity createNote(NoteEntity note);
 
     void deleteNote(UUID id);
+
+    NoteEntity updateNote(NoteEntity note);
 }

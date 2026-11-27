@@ -2,8 +2,10 @@ package ru.mentoring.practice.noteservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import ru.mentoring.practice.noteservice.dto.NoteRequest;
 import ru.mentoring.practice.noteservice.entity.NoteEntity;
 import ru.mentoring.practice.noteservice.exceptionl.NoteNotFoundException;
+import ru.mentoring.practice.noteservice.mapper.NoteMapper;
 import ru.mentoring.practice.noteservice.repository.NoteRepository;
 import ru.mentoring.practice.noteservice.service.NoteService;
 
@@ -15,15 +17,18 @@ public class NoteServiceImpl implements NoteService {
 
     private final NoteRepository noteRepository;
 
+    private final NoteMapper noteMapper;
+
     @Override
     public NoteEntity getNote(UUID id) {
         return noteRepository.getNote(id).orElseThrow(() ->
-                new NoteNotFoundException(String.format("note %s not found", id)));
+                new NoteNotFoundException(String.format("note %s is not found", id)));
     }
 
     @Override
-    public NoteEntity createNote(NoteEntity note) {
-        return noteRepository.createNote(note);
+    public NoteEntity createNote(NoteRequest request) {
+        NoteEntity entity = noteMapper.toEntity(request);
+        return noteRepository.createNote(entity);
     }
 
     @Override
@@ -32,9 +37,11 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
-    public NoteEntity updateNote(NoteEntity note) {
-        NoteEntity entity = getNote(note.getId());
+    public NoteEntity updateNote(UUID id, NoteRequest request) {
+        NoteEntity entity = getNote(id);
 
-        return null;
+        noteMapper.updateEntity(request, entity);
+
+        return noteRepository.updateNote(entity);
     }
 }
