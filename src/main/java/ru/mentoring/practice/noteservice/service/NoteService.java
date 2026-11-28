@@ -8,11 +8,11 @@ import java.util.UUID;
 
 public interface NoteService {
 
-    NoteEntity getNote(UUID id);
+    NoteEntity findById(UUID id);
 
-    NoteEntity createNote(NoteRequest note);
+    NoteEntity save(NoteRequest note);
 
-    void deleteNote(UUID id);
+    void deleteById(UUID id);
 
     NoteEntity updateNote(UUID id, NoteRequest note);
 

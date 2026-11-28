@@ -25,32 +25,32 @@ public class NoteServiceImpl implements NoteService {
     private final NoteMetrics noteMetrics;
 
     @Override
-    public NoteEntity getNote(UUID id) {
-        return noteRepository.getNote(id).orElseThrow(() ->
+    public NoteEntity findById(UUID id) {
+        return noteRepository.findById(id).orElseThrow(() ->
                 new NoteNotFoundException(String.format("note %s is not found", id)));
     }
 
     @Override
-    public NoteEntity createNote(NoteRequest request) {
+    public NoteEntity save(NoteRequest request) {
         validateNoteCount();
 
         NoteEntity entity = noteMapper.toEntity(request);
         noteMetrics.incrementCreated();
 
-        return noteRepository.createNote(entity);
+        return noteRepository.save(entity);
     }
 
     @Override
-    public void deleteNote(UUID id) {
-        noteRepository.getNote(id).orElseThrow(() ->
+    public void deleteById(UUID id) {
+        noteRepository.findById(id).orElseThrow(() ->
                 new NoteNotFoundException(String.format("note %s is not found", id)));
 
-        noteRepository.deleteNote(id);
+        noteRepository.deleteById(id);
     }
 
     @Override
     public NoteEntity updateNote(UUID id, NoteRequest request) {
-        NoteEntity entity = getNote(id);
+        NoteEntity entity = findById(id);
 
         noteMapper.updateEntity(request, entity);
 

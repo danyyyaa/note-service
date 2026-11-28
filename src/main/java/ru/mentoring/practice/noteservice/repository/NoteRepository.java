@@ -8,11 +8,11 @@ import java.util.UUID;
 
 public interface NoteRepository {
 
-    Optional<NoteEntity> getNote(UUID id);
+    Optional<NoteEntity> findById(UUID id);
 
-    NoteEntity createNote(NoteEntity note);
+    NoteEntity save(NoteEntity note);
 
-    void deleteNote(UUID id);
+    void deleteById(UUID id);
 
     NoteEntity updateNote(NoteEntity note);
 

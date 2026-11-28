@@ -30,19 +30,19 @@ public class NoteController {
 
     @GetMapping("/{id}")
     public NoteResponse getNote(@PathVariable UUID id) {
-        return noteMapper.toResponse(noteService.getNote(id));
+        return noteMapper.toResponse(noteService.findById(id));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public NoteResponse createNote(@RequestBody @Valid NoteRequest note) {
-        return noteMapper.toResponse(noteService.createNote(note));
+        return noteMapper.toResponse(noteService.save(note));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteNote(@PathVariable UUID id) {
-        noteService.deleteNote(id);
+        noteService.deleteById(id);
     }
 
     @PutMapping("/{id}")

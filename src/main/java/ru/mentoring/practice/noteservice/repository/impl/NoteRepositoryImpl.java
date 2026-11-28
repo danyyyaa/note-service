@@ -16,19 +16,19 @@ public class NoteRepositoryImpl implements NoteRepository {
     private final Map<UUID, NoteEntity> notesMap = new ConcurrentHashMap<>();
 
     @Override
-    public Optional<NoteEntity> getNote(UUID id) {
+    public Optional<NoteEntity> findById(UUID id) {
         return Optional.ofNullable(notesMap.get(id));
     }
 
     @Override
-    public NoteEntity createNote(NoteEntity note) {
+    public NoteEntity save(NoteEntity note) {
         note.setId(UUID.randomUUID());
         notesMap.put(note.getId(), note);
         return note;
     }
 
     @Override
-    public void deleteNote(UUID id) {
+    public void deleteById(UUID id) {
         notesMap.remove(id);
     }
 
