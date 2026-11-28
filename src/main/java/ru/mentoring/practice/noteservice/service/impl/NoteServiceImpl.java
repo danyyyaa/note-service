@@ -7,6 +7,7 @@ import ru.mentoring.practice.noteservice.entity.NoteEntity;
 import ru.mentoring.practice.noteservice.exception.NoteLimitExceededException;
 import ru.mentoring.practice.noteservice.exception.NoteNotFoundException;
 import ru.mentoring.practice.noteservice.mapper.NoteMapper;
+import ru.mentoring.practice.noteservice.metrics.NoteMetrics;
 import ru.mentoring.practice.noteservice.property.NoteProperties;
 import ru.mentoring.practice.noteservice.repository.NoteRepository;
 import ru.mentoring.practice.noteservice.service.NoteService;
@@ -21,6 +22,7 @@ public class NoteServiceImpl implements NoteService {
     private final NoteRepository noteRepository;
     private final NoteMapper noteMapper;
     private final NoteProperties noteProperties;
+    private final NoteMetrics noteMetrics;
 
     @Override
     public NoteEntity getNote(UUID id) {
@@ -33,6 +35,8 @@ public class NoteServiceImpl implements NoteService {
         validateNoteCount();
 
         NoteEntity entity = noteMapper.toEntity(request);
+        noteMetrics.incrementCreated();
+
         return noteRepository.createNote(entity);
     }
 
