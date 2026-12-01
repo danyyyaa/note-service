@@ -3,6 +3,7 @@ package ru.mentoring.practice.noteservice.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -12,11 +13,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import ru.mentoring.practice.noteservice.dto.NoteRequest;
 import ru.mentoring.practice.noteservice.dto.NoteResponse;
 import ru.mentoring.practice.noteservice.mapper.NoteMapper;
 import ru.mentoring.practice.noteservice.service.NoteService;
 
+import java.net.URI;
 import java.util.UUID;
 
 @RestController
@@ -34,9 +37,18 @@ public class NoteController {
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public NoteResponse createNote(@RequestBody @Valid NoteRequest note) {
-        return noteMapper.toResponse(noteService.save(note));
+    public ResponseEntity<NoteResponse> createNote(@RequestBody @Valid NoteRequest note) {
+        NoteResponse response = noteMapper.toResponse(noteService.save(note));
+
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(response.id())
+                .toUri();
+
+        return ResponseEntity
+                .created(location)
+                .body(response);
     }
 
     @DeleteMapping("/{id}")
@@ -46,7 +58,7 @@ public class NoteController {
     }
 
     @PutMapping("/{id}")
-    public NoteResponse updateNote(@PathVariable UUID id, @RequestBody NoteRequest request) {
+    public NoteResponse updateNote(@PathVariable UUID id, @RequestBody @Valid NoteRequest request) {
         return noteMapper.toResponse(
                 noteService.updateNote(id, request));
     }

@@ -31,7 +31,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
-    public NoteEntity save(NoteRequest request) {
+    public synchronized NoteEntity save(NoteRequest request) {
         validateNoteCount();
 
         NoteEntity entity = noteMapper.toEntity(request);

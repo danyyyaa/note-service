@@ -2,11 +2,15 @@ package ru.mentoring.practice.noteservice.exception;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
 import java.util.stream.Collectors;
@@ -56,6 +60,27 @@ public class GlobalExceptionHandler {
     public ErrorResponse handleNoteLimit(NoteLimitExceededException ex) {
         log.warn("Note limit exceeded: {}", ex.getMessage());
         return buildError(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ErrorResponse handleMessageNotReadable(HttpMessageNotReadableException ex) {
+        log.warn("Malformed request body: {}", ex.getMessage());
+        return buildError(HttpStatus.BAD_REQUEST, "Malformed request body");
+    }
+
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    @ExceptionHandler({NoHandlerFoundException.class, NoResourceFoundException.class})
+    public ErrorResponse handleNotFoundResource(Exception ex) {
+        log.warn("Requested resource not found: {}", ex.getMessage());
+        return buildError(HttpStatus.NOT_FOUND, "Resource not found");
+    }
+
+    @ResponseStatus(HttpStatus.METHOD_NOT_ALLOWED)
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ErrorResponse handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
+        log.warn("HTTP method not supported: {}", ex.getMethod());
+        return buildError(HttpStatus.METHOD_NOT_ALLOWED, "HTTP method not supported");
     }
 
     private ErrorResponse buildError(HttpStatus status, String message) {

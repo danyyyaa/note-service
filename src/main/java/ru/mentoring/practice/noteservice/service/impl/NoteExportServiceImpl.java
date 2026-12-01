@@ -22,7 +22,7 @@ public class NoteExportServiceImpl implements NoteExportService {
 
     @Override
     public byte[] exportNotes(ExportType format) {
-        NoteExporter exporter = exporters.get(format.name().toLowerCase());
+        NoteExporter exporter = exporters.get(format.getValue());
 
         List<NoteResponse> notesResponse = noteMapper.toResponse(noteService.findAll());
         return exporter.export(notesResponse);
