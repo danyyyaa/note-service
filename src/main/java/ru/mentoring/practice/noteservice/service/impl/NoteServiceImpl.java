@@ -1,0 +1,72 @@
+package ru.mentoring.practice.noteservice.service.impl;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import ru.mentoring.practice.noteservice.dto.NoteRequest;
+import ru.mentoring.practice.noteservice.entity.NoteEntity;
+import ru.mentoring.practice.noteservice.exception.NoteLimitExceededException;
+import ru.mentoring.practice.noteservice.exception.NoteNotFoundException;
+import ru.mentoring.practice.noteservice.mapper.NoteMapper;
+import ru.mentoring.practice.noteservice.metrics.NoteMetrics;
+import ru.mentoring.practice.noteservice.property.NoteProperties;
+import ru.mentoring.practice.noteservice.repository.NoteRepository;
+import ru.mentoring.practice.noteservice.service.NoteService;
+
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class NoteServiceImpl implements NoteService {
+
+    private final NoteRepository noteRepository;
+    private final NoteMapper noteMapper;
+    private final NoteProperties noteProperties;
+    private final NoteMetrics noteMetrics;
+
+    @Override
+    public NoteEntity findById(UUID id) {
+        return noteRepository.findById(id).orElseThrow(() ->
+                new NoteNotFoundException(String.format("note %s is not found", id)));
+    }
+
+    @Override
+    public synchronized NoteEntity save(NoteRequest request) {
+        validateNoteCount();
+
+        NoteEntity entity = noteMapper.toEntity(request);
+        noteMetrics.incrementCreated();
+
+        return noteRepository.save(entity);
+    }
+
+    @Override
+    public void deleteById(UUID id) {
+        noteRepository.findById(id).orElseThrow(() ->
+                new NoteNotFoundException(String.format("note %s is not found", id)));
+
+        noteRepository.deleteById(id);
+    }
+
+    @Override
+    public NoteEntity updateNote(UUID id, NoteRequest request) {
+        NoteEntity entity = findById(id);
+
+        noteMapper.updateEntity(request, entity);
+
+        return noteRepository.updateNote(entity);
+    }
+
+    @Override
+    public List<NoteEntity> findAll() {
+        return noteRepository.findAll();
+    }
+
+    private void validateNoteCount() {
+        int maxCount = noteProperties.maxCount();
+
+        if (maxCount != -1 && noteRepository.count() >= maxCount) {
+            throw new NoteLimitExceededException("Note limit exceeded");
+        }
+    }
+}

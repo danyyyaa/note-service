@@ -1,0 +1,3 @@
+note-service:
+  notes:
+    max-count: 500
