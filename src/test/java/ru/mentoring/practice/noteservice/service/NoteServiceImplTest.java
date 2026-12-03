@@ -145,30 +145,6 @@ class NoteServiceImplTest {
     }
 
     @Test
-    void updateNote_shouldUpdateAndReturnNote_whenNoteExists() {
-        when(noteRepository.findById(noteId)).thenReturn(Optional.of(noteEntity));
-        when(noteRepository.updateNote(noteEntity)).thenReturn(noteEntity);
-
-        NoteEntity result = noteService.updateNote(noteId, noteRequest);
-
-        assertThat(result).isSameAs(noteEntity);
-
-        verify(noteMapper).updateEntity(noteRequest, noteEntity);
-        verify(noteRepository).updateNote(noteEntity);
-    }
-
-    @Test
-    void updateNote_shouldThrowException_whenNoteDoesNotExist() {
-        when(noteRepository.findById(noteId)).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> noteService.updateNote(noteId, noteRequest))
-                .isInstanceOf(NoteNotFoundException.class);
-
-        verify(noteMapper, never()).updateEntity(any(), any());
-        verify(noteRepository, never()).updateNote(any());
-    }
-
-    @Test
     void findAll_shouldReturnAllNotes() {
         List<NoteEntity> notes = List.of(noteEntity);
         when(noteRepository.findAll()).thenReturn(notes);

@@ -7,3 +7,18 @@ services:
     ports:
       - "8080:8080"
     restart: 'no'
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: notes-db
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: notes-db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

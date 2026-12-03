@@ -49,8 +49,8 @@ class NoteExportServiceImplTest {
     );
 
     private final List<NoteResponse> responses = List.of(
-            new NoteResponse(UUID.randomUUID(), "First note"),
-            new NoteResponse(UUID.randomUUID(), "Second note")
+            new NoteResponse(UUID.randomUUID(), "First note", "author"),
+            new NoteResponse(UUID.randomUUID(), "Second note", "author")
     );
 
     @BeforeEach

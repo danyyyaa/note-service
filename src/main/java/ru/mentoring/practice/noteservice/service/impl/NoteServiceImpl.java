@@ -54,7 +54,7 @@ public class NoteServiceImpl implements NoteService {
 
         noteMapper.updateEntity(request, entity);
 
-        return noteRepository.updateNote(entity);
+        return noteRepository.save(entity);
     }
 
     @Override

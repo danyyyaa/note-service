@@ -5,6 +5,13 @@ import jakarta.validation.constraints.NotBlank;
 public record NoteRequest(
 
         @NotBlank
-        String text
+        String text,
+
+        @NotBlank
+        String title,
+
+        @NotBlank
+        String author
+
 ) {
 }
