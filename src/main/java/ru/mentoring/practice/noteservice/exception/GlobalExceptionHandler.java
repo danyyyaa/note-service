@@ -1,6 +1,7 @@
 package ru.mentoring.practice.noteservice.exception;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -81,6 +82,14 @@ public class GlobalExceptionHandler {
     public ErrorResponse handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
         log.warn("HTTP method not supported: {}", ex.getMethod());
         return buildError(HttpStatus.METHOD_NOT_ALLOWED, "HTTP method not supported");
+    }
+
+    @ResponseStatus(HttpStatus.CONFLICT)
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ErrorResponse handleOptimisticLocking(OptimisticLockingFailureException ex) {
+        log.warn("Optimistic locking conflict: {}", ex.getMessage());
+
+        return buildError(HttpStatus.CONFLICT, "Note was modified by another transaction");
     }
 
     private ErrorResponse buildError(HttpStatus status, String message) {
