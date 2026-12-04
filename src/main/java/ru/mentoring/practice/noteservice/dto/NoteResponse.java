@@ -8,6 +8,8 @@ public record NoteResponse(
 
         String text,
 
+        String title,
+
         String author
 
 ) {

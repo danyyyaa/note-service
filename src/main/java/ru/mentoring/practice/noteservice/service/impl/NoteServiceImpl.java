@@ -1,5 +1,6 @@
 package ru.mentoring.practice.noteservice.service.impl;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import ru.mentoring.practice.noteservice.dto.NoteRequest;
@@ -12,6 +13,7 @@ import ru.mentoring.practice.noteservice.property.NoteProperties;
 import ru.mentoring.practice.noteservice.repository.NoteRepository;
 import ru.mentoring.practice.noteservice.service.NoteService;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -38,6 +40,29 @@ public class NoteServiceImpl implements NoteService {
         noteMetrics.incrementCreated();
 
         return noteRepository.save(entity);
+    }
+
+    @Override
+    @Transactional
+    public List<NoteEntity> importNotes(List<NoteRequest> requests) {
+        List<NoteEntity> entities = new ArrayList<>();
+
+        int currentCount = (int) noteRepository.count();
+        int maxCount = noteProperties.maxCount();
+
+        for (NoteRequest request : requests) {
+            if (maxCount != -1 && currentCount + entities.size() >= maxCount) {
+                throw new NoteLimitExceededException("Note limit exceeded");
+            }
+
+            entities.add(noteMapper.toEntity(request));
+        }
+
+        List<NoteEntity> saved = noteRepository.saveAll(entities);
+
+        saved.forEach(note -> noteMetrics.incrementCreated());
+
+        return saved;
     }
 
     @Override

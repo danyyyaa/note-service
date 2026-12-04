@@ -16,5 +16,7 @@ public interface NoteService {
 
     NoteEntity updateNote(UUID id, NoteRequest note);
 
+    List<NoteEntity> importNotes(List<NoteRequest> requests);
+
     List<NoteEntity> findAll();
 }

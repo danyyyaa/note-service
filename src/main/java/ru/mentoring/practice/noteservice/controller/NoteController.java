@@ -20,6 +20,7 @@ import ru.mentoring.practice.noteservice.mapper.NoteMapper;
 import ru.mentoring.practice.noteservice.service.NoteService;
 
 import java.net.URI;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -49,6 +50,16 @@ public class NoteController {
         return ResponseEntity
                 .created(location)
                 .body(response);
+    }
+
+    @PostMapping("/import")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<NoteResponse> importNotes(@RequestBody @Valid List<NoteRequest> requests) {
+
+        return noteService.importNotes(requests)
+                .stream()
+                .map(noteMapper::toResponse)
+                .toList();
     }
 
     @DeleteMapping("/{id}")
