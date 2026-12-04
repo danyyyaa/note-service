@@ -4,6 +4,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 import ru.mentoring.practice.noteservice.dto.NoteRequest;
 import ru.mentoring.practice.noteservice.dto.NoteResponse;
+import ru.mentoring.practice.noteservice.dto.NoteUpdateRequest;
 import ru.mentoring.practice.noteservice.entity.NoteEntity;
 
 import java.util.List;
@@ -17,7 +18,7 @@ public interface NoteMapper {
 
     List<NoteResponse> toResponse(List<NoteEntity> notes);
 
-    void updateEntity(NoteRequest request, @MappingTarget NoteEntity entity);
+    void updateEntity(NoteUpdateRequest request, @MappingTarget NoteEntity entity);
 
 
 }

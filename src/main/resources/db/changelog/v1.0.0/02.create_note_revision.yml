@@ -1,0 +1,34 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-note-revisions-table
+      author: danil
+      changes:
+        - createTable:
+            tableName: note_revisions
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: note_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_note_revisions_note
+                    references: notes(id)
+
+              - column:
+                  name: old_title
+                  type: VARCHAR(255)
+
+              - column:
+                  name: old_text
+                  type: TEXT
+
+              - column:
+                  name: changed_at
+                  type: TIMESTAMP

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import ru.mentoring.practice.noteservice.dto.NoteRequest;
 import ru.mentoring.practice.noteservice.dto.NoteResponse;
+import ru.mentoring.practice.noteservice.dto.NoteUpdateRequest;
 import ru.mentoring.practice.noteservice.mapper.NoteMapper;
 import ru.mentoring.practice.noteservice.service.NoteService;
 
@@ -69,7 +70,7 @@ public class NoteController {
     }
 
     @PutMapping("/{id}")
-    public NoteResponse updateNote(@PathVariable UUID id, @RequestBody @Valid NoteRequest request) {
+    public NoteResponse updateNote(@PathVariable UUID id, @RequestBody @Valid NoteUpdateRequest request) {
         return noteMapper.toResponse(
                 noteService.updateNote(id, request));
     }

@@ -18,6 +18,8 @@ spring:
 logging:
   pattern:
     console: "%clr(%d{yyyy-MM-dd HH:mm:ss}){faint} %clr([%thread]){magenta} %clr([%X{requestId}]){cyan} %clr(%-5level) %clr(%logger{36}){blue} - %msg%n"
+  level:
+    org.hibernate.SQL: DEBUG
 
 management:
   endpoints:
