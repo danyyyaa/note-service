@@ -7,6 +7,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import ru.mentoring.practice.noteservice.aspect.LogExecutionTime;
 import ru.mentoring.practice.noteservice.dto.NoteRequest;
 import ru.mentoring.practice.noteservice.dto.NoteRevisionResponse;
 import ru.mentoring.practice.noteservice.dto.NoteStatsResponse;
@@ -28,6 +29,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@LogExecutionTime
 @RequiredArgsConstructor
 public class NoteServiceImpl implements NoteService {
 
