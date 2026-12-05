@@ -2,11 +2,14 @@ package ru.mentoring.practice.noteservice.service.impl;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ru.mentoring.practice.noteservice.dto.NoteRequest;
 import ru.mentoring.practice.noteservice.dto.NoteRevisionResponse;
+import ru.mentoring.practice.noteservice.dto.NoteStatsResponse;
 import ru.mentoring.practice.noteservice.dto.NoteUpdateRequest;
 import ru.mentoring.practice.noteservice.entity.NoteEntity;
 import ru.mentoring.practice.noteservice.entity.NoteRevisionEntity;
@@ -42,6 +45,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
+    @CacheEvict(cacheNames = "authorStats", key = "#request.author")
     public synchronized NoteEntity save(NoteRequest request) {
         validateNoteCount();
 
@@ -53,6 +57,7 @@ public class NoteServiceImpl implements NoteService {
 
     @Override
     @Transactional
+    @CacheEvict(cacheNames = "authorStats", allEntries = true)
     public List<NoteEntity> importNotes(List<NoteRequest> requests) {
         List<NoteEntity> entities = new ArrayList<>();
 
@@ -75,6 +80,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
+    @CacheEvict(cacheNames = "authorStats", allEntries = true)
     public void deleteById(UUID id) {
         noteRepository.findById(id).orElseThrow(() ->
                 new NoteNotFoundException(String.format("note %s is not found", id)));
@@ -106,6 +112,12 @@ public class NoteServiceImpl implements NoteService {
         return noteRevisionRepository
                 .findAllByOrderByChangedAtDesc(pageable)
                 .map(noteRevisionMapper::toResponse);
+    }
+
+    @Override
+    @Cacheable(cacheNames = "authorStats", key = "#author")
+    public NoteStatsResponse getStatsByAuthor(String author) {
+        return noteRepository.getStatsByAuthor(author);
     }
 
     private void validateNoteCount() {

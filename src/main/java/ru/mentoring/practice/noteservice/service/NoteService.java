@@ -3,6 +3,7 @@ package ru.mentoring.practice.noteservice.service;
 import org.springframework.data.domain.Page;
 import ru.mentoring.practice.noteservice.dto.NoteRequest;
 import ru.mentoring.practice.noteservice.dto.NoteRevisionResponse;
+import ru.mentoring.practice.noteservice.dto.NoteStatsResponse;
 import ru.mentoring.practice.noteservice.dto.NoteUpdateRequest;
 import ru.mentoring.practice.noteservice.entity.NoteEntity;
 
@@ -25,4 +26,6 @@ public interface NoteService {
     List<NoteEntity> findAll();
 
     Page<NoteRevisionResponse> getRevisionHistory(Pageable pageable);
+
+    NoteStatsResponse getStatsByAuthor(String author);
 }

@@ -11,11 +11,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import ru.mentoring.practice.noteservice.dto.NoteRequest;
 import ru.mentoring.practice.noteservice.dto.NoteResponse;
+import ru.mentoring.practice.noteservice.dto.NoteStatsResponse;
 import ru.mentoring.practice.noteservice.dto.NoteUpdateRequest;
 import ru.mentoring.practice.noteservice.mapper.NoteMapper;
 import ru.mentoring.practice.noteservice.service.NoteService;
@@ -55,7 +57,7 @@ public class NoteController {
 
     @PostMapping("/import")
     @ResponseStatus(HttpStatus.CREATED)
-    public List<NoteResponse> importNotes(@RequestBody @Valid List<NoteRequest> requests) {
+    public List<NoteResponse> importNotes(@RequestBody List<@Valid NoteRequest> requests) {
 
         return noteService.importNotes(requests)
                 .stream()
@@ -73,5 +75,10 @@ public class NoteController {
     public NoteResponse updateNote(@PathVariable UUID id, @RequestBody @Valid NoteUpdateRequest request) {
         return noteMapper.toResponse(
                 noteService.updateNote(id, request));
+    }
+
+    @GetMapping("/stats")
+    public NoteStatsResponse getStatsByAuthor(@RequestParam String author) {
+        return noteService.getStatsByAuthor(author);
     }
 }

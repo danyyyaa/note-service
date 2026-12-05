@@ -9,6 +9,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
@@ -61,6 +62,14 @@ public class GlobalExceptionHandler {
     public ErrorResponse handleNoteLimit(NoteLimitExceededException ex) {
         log.warn("Note limit exceeded: {}", ex.getMessage());
         return buildError(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ErrorResponse handleMethodValidation(HandlerMethodValidationException ex) {
+        log.warn("Method validation failed: {}", ex.getMessage());
+
+        return buildError(HttpStatus.BAD_REQUEST,"Validation failed");
     }
 
     @ResponseStatus(HttpStatus.BAD_REQUEST)
