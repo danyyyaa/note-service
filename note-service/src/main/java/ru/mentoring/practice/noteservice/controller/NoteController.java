@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import ru.mentoring.practice.noteservice.dto.NoteRequest;
 import ru.mentoring.practice.noteservice.dto.NoteResponse;
 import ru.mentoring.practice.noteservice.dto.NoteStatsResponse;
@@ -44,11 +43,7 @@ public class NoteController {
     public ResponseEntity<NoteResponse> createNote(@RequestBody @Valid NoteRequest note) {
         NoteResponse response = noteMapper.toResponse(noteService.save(note));
 
-        URI location = ServletUriComponentsBuilder
-                .fromCurrentRequest()
-                .path("/{id}")
-                .buildAndExpand(response.id())
-                .toUri();
+        URI location = URI.create("/notes/" + response.id());
 
         return ResponseEntity
                 .created(location)

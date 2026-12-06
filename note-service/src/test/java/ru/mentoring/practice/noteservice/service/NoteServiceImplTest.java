@@ -6,6 +6,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import ru.mentoring.practice.noteservice.dto.NoteRequest;
 import ru.mentoring.practice.noteservice.entity.NoteEntity;
 import ru.mentoring.practice.noteservice.exception.NoteLimitExceededException;
@@ -45,6 +47,12 @@ class NoteServiceImplTest {
 
     @InjectMocks
     private NoteServiceImpl noteService;
+
+    @Mock
+    private CacheManager cacheManager;
+
+    @Mock
+    private Cache authorStatsCache;
 
     private UUID noteId;
     private NoteEntity noteEntity;
@@ -125,12 +133,24 @@ class NoteServiceImplTest {
 
     @Test
     void deleteById_shouldDeleteNote_whenNoteExists() {
-        when(noteRepository.findById(noteId)).thenReturn(Optional.of(noteEntity));
+        UUID id = UUID.randomUUID();
 
-        noteService.deleteById(noteId);
+        NoteEntity note = new NoteEntity();
+        note.setId(id);
+        note.setAuthor("Danil");
 
-        verify(noteRepository).findById(noteId);
-        verify(noteRepository).deleteById(noteId);
+        when(noteRepository.findById(id))
+                .thenReturn(Optional.of(note));
+
+        when(cacheManager.getCache("authorStats"))
+                .thenReturn(authorStatsCache);
+
+        noteService.deleteById(id);
+
+        verify(noteRepository).findById(id);
+        verify(noteRepository).deleteById(id);
+        verify(cacheManager).getCache("authorStats");
+        verify(authorStatsCache).evict("Danil");
     }
 
     @Test

@@ -2,6 +2,7 @@ package ru.mentoring.practice.noteservice.service.impl;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
@@ -39,6 +40,7 @@ public class NoteServiceImpl implements NoteService {
     private final NoteMetrics noteMetrics;
     private final NoteRevisionRepository noteRevisionRepository;
     private final NoteRevisionMapper noteRevisionMapper;
+    private final CacheManager cacheManager;
 
     @Override
     public NoteEntity findById(UUID id) {
@@ -82,12 +84,13 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
-    @CacheEvict(cacheNames = "authorStats", allEntries = true)
     public void deleteById(UUID id) {
-        noteRepository.findById(id).orElseThrow(() ->
+        NoteEntity note = noteRepository.findById(id).orElseThrow(() ->
                 new NoteNotFoundException(String.format("note %s is not found", id)));
 
         noteRepository.deleteById(id);
+
+        cacheManager.getCache("authorStats").evict(note.getAuthor());
     }
 
     @Override
@@ -111,8 +114,7 @@ public class NoteServiceImpl implements NoteService {
 
     @Override
     public Page<NoteRevisionResponse> getRevisionHistory(Pageable pageable) {
-        return noteRevisionRepository
-                .findAllByOrderByChangedAtDesc(pageable)
+        return noteRevisionRepository.findAll(pageable)
                 .map(noteRevisionMapper::toResponse);
     }
 

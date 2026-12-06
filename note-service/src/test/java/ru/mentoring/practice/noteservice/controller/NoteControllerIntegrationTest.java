@@ -12,7 +12,10 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import ru.mentoring.practice.noteservice.dto.NoteResponse;
+import tools.jackson.databind.ObjectMapper;
 
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -35,20 +38,21 @@ class NoteControllerIntegrationTest {
     @ServiceConnection
     static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17-alpine");
 
-    // POST /notes
+    @Autowired
+    private ObjectMapper objectMapper;
 
     @Test
     @Sql("/sql/cleanup.sql")
     void shouldCreateNote() {
         String request = """
-                {
-                    "title": "Test title",
-                    "text": "Test text",
-                    "author": "Danil"
-                }
-                """;
+            {
+                "title": "Test title",
+                "text": "Test text",
+                "author": "Danil"
+            }
+            """;
 
-        restTestClient.post()
+        byte[] response = restTestClient.post()
                 .uri("/notes")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
@@ -56,13 +60,20 @@ class NoteControllerIntegrationTest {
                 .expectStatus().isCreated()
                 .expectHeader().exists("Location")
                 .expectBody()
-                .jsonPath("$.id").exists()
-                .jsonPath("$.title").isEqualTo("Test title")
-                .jsonPath("$.text").isEqualTo("Test text")
-                .jsonPath("$.author").isEqualTo("Danil");
-    }
+                .returnResult()
+                .getResponseBody();
 
-    // GET /notes/{id}
+        NoteResponse note = objectMapper.readValue(response, NoteResponse.class);
+
+        Map<String, Object> dbNote = jdbcTemplate.queryForMap(
+                "SELECT * FROM notes WHERE id = ?",
+                UUID.fromString(String.valueOf(note.id()))
+        );
+
+        assertEquals("Test title", dbNote.get("title"));
+        assertEquals("Test text", dbNote.get("text"));
+        assertEquals("Danil", dbNote.get("author"));
+    }
 
     @Test
     @Sql({"/sql/cleanup.sql", "/sql/insert-note.sql"})
@@ -78,25 +89,23 @@ class NoteControllerIntegrationTest {
                 .jsonPath("$.author").isEqualTo("Danil");
     }
 
-    // POST /notes/import
-
     @Test
     @Sql("/sql/cleanup.sql")
     void shouldImportNotes() {
         String request = """
-                [
-                    {
-                        "title": "First note",
-                        "text": "First text",
-                        "author": "Danil"
-                    },
-                    {
-                        "title": "Second note",
-                        "text": "Second text",
-                        "author": "Danil"
-                    }
-                ]
-                """;
+            [
+                {
+                    "title": "First note",
+                    "text": "First text",
+                    "author": "Danil"
+                },
+                {
+                    "title": "Second note",
+                    "text": "Second text",
+                    "author": "Danil"
+                }
+            ]
+            """;
 
         restTestClient.post()
                 .uri("/notes/import")
@@ -105,14 +114,32 @@ class NoteControllerIntegrationTest {
                 .exchange()
                 .expectStatus().isCreated()
                 .expectBody()
-                .jsonPath("$.length()").isEqualTo(2)
-                .jsonPath("$[0].id").exists()
-                .jsonPath("$[0].title").isEqualTo("First note")
-                .jsonPath("$[1].id").exists()
-                .jsonPath("$[1].title").isEqualTo("Second note");
-    }
+                .jsonPath("$.length()").isEqualTo(2);
 
-    // DELETE /notes/{id}
+        Integer count = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM notes",
+                Integer.class
+        );
+
+        assertEquals(2, count);
+
+        Integer danilNotes = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM notes WHERE author = ?",
+                Integer.class,
+                "Danil"
+        );
+
+        assertEquals(2, danilNotes);
+
+        Integer firstNote = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM notes WHERE title = ? AND text = ?",
+                Integer.class,
+                "First note",
+                "First text"
+        );
+
+        assertEquals(1, firstNote);
+    }
 
     @Test
     @Sql({"/sql/cleanup.sql", "/sql/insert-note.sql"})
@@ -131,17 +158,15 @@ class NoteControllerIntegrationTest {
         assertEquals(0, count);
     }
 
-    // PUT /notes/{id}
-
     @Test
     @Sql({"/sql/cleanup.sql", "/sql/insert-note.sql"})
     void shouldUpdateNote() {
         String request = """
-                {
-                    "title": "Updated title",
-                    "text": "Updated text"
-                }
-                """;
+            {
+                "title": "Updated title",
+                "text": "Updated text"
+            }
+            """;
 
         restTestClient.put()
                 .uri("/notes/{id}", NOTE_ID)
@@ -150,13 +175,42 @@ class NoteControllerIntegrationTest {
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody()
-                .jsonPath("$.id").isEqualTo(NOTE_ID)
                 .jsonPath("$.title").isEqualTo("Updated title")
-                .jsonPath("$.text").isEqualTo("Updated text")
-                .jsonPath("$.author").isEqualTo("Danil");
-    }
+                .jsonPath("$.text").isEqualTo("Updated text");
 
-    // GET /notes/stats
+        Map<String, Object> dbNote = jdbcTemplate.queryForMap(
+                "SELECT * FROM notes WHERE id = ?",
+                UUID.fromString(NOTE_ID)
+        );
+
+        assertEquals("Updated title", dbNote.get("title"));
+        assertEquals("Updated text", dbNote.get("text"));
+        assertEquals("Danil", dbNote.get("author"));
+
+        Integer revisionsCount = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM note_revisions WHERE note_id = ?",
+                Integer.class,
+                UUID.fromString(NOTE_ID)
+        );
+
+        assertEquals(1, revisionsCount);
+
+        Map<String, Object> revision = jdbcTemplate.queryForMap(
+                "SELECT * FROM note_revisions WHERE note_id = ?",
+                UUID.fromString(NOTE_ID)
+        );
+
+        assertEquals("Test title", revision.get("old_title"));
+        assertEquals("Test text", revision.get("old_text"));
+
+        Integer version = jdbcTemplate.queryForObject(
+                "SELECT version FROM notes WHERE id = ?",
+                Integer.class,
+                UUID.fromString(NOTE_ID)
+        );
+
+        assertEquals(1, version);
+    }
 
     @Test
     @Sql({"/sql/cleanup.sql", "/sql/insert-note.sql"})
