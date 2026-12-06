@@ -18,6 +18,17 @@ spring:
   liquibase:
     change-log: ./db/changelog/changelog-master.yml
 
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+      acks: all
+      properties:
+        enable.idempotence: true
+
 server:
   port: 8081
 
