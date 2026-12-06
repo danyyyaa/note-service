@@ -1,4 +1,7 @@
 spring:
+  application:
+    name: note-service
+
   profiles:
     active: prod
 
@@ -20,7 +23,7 @@ server:
 
 logging:
   pattern:
-    console: "%clr(%d{yyyy-MM-dd HH:mm:ss}){faint} %clr([%thread]){magenta} %clr([%X{requestId}]){cyan} %clr(%-5level) %clr(%logger{36}){blue} - %msg%n"
+    console: "%clr(%d{yyyy-MM-dd HH:mm:ss}){faint} %clr([%thread]){magenta} %clr([%X{traceId:-}]){cyan} %clr([%X{spanId:-}]){yellow} %clr(%-5level) %clr(%logger{36}){blue} - %msg%n"
   level:
     org.hibernate.SQL: DEBUG
 
@@ -29,6 +32,16 @@ management:
     web:
       exposure:
         include: health,info,metrics,prometheus
+  tracing:
+    sampling:
+      probability: 1.0
+
+    propagation:
+      type: w3c
+
+    export:
+      zipkin:
+        endpoint: http://localhost:9411/api/v2/spans
 
   endpoint:
     health:
