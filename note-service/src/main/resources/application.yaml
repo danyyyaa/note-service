@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: note-service
+
+  profiles:
+    active: prod
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/notes-db
+#    url: jdbc:postgresql://notes-db:5432/notes # compose
+    username: postgres
+    password: postgres
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+  liquibase:
+    change-log: ./db/changelog/changelog-master.yml
+
+server:
+  port: 8081
+
+logging:
+  pattern:
+    console: "%clr(%d{yyyy-MM-dd HH:mm:ss}){faint} %clr([%thread]){magenta} %clr([%X{traceId:-}]){cyan} %clr([%X{spanId:-}]){yellow} %clr(%-5level) %clr(%logger{36}){blue} - %msg%n"
+  level:
+    org.hibernate.SQL: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  tracing:
+    sampling:
+      probability: 1.0
+
+    propagation:
+      type: w3c
+
+    export:
+      zipkin:
+        endpoint: http://localhost:9411/api/v2/spans
+
+  endpoint:
+    health:
+      show-details: always
+
+  info:
+    env:
+      enabled: true

@@ -1,0 +1,35 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway-service
+
+  reactor:
+    context-propagation: auto
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: note-service
+              uri: http://localhost:8081
+              predicates:
+                - Path=/**
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+
+    propagation:
+      type: w3c
+
+    export:
+      zipkin:
+        endpoint: http://localhost:9411/api/v2/spans
+
+logging:
+  pattern:
+    console: "%clr(%d{yyyy-MM-dd HH:mm:ss}){faint} %clr([%thread]){magenta} %clr([%X{traceId:-}]){cyan} %clr([%X{spanId:-}]){yellow} %clr(%-5level) %clr(%logger{36}){blue} - %msg%n"
