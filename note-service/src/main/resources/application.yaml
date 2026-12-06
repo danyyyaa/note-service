@@ -6,8 +6,8 @@ spring:
     active: prod
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/notes-db
-#    url: jdbc:postgresql://notes-db:5432/notes # compose
+    url: jdbc:postgresql://localhost:5432/notes-postgres-db
+#    url: jdbc:postgresql://notes-db:5432/notes-postgres-db # compose
     username: postgres
     password: postgres
 
