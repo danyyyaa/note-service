@@ -1,9 +1,10 @@
-package ru.mentoring.practice.noteservice.service;
+package ru.mentoring.practice.noteservice;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import ru.mentoring.practice.noteservice.entity.NoteEntity;
@@ -39,6 +40,7 @@ class NoteOptimisticLockTest {
     private PlatformTransactionManager transactionManager;
 
     @Test
+    @Sql("/sql/cleanup.sql")
     void updateNote_whenConcurrentModification_shouldThrowOptimisticLockException()
             throws Exception {
 

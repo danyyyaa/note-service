@@ -32,3 +32,6 @@ databaseChangeLog:
               - column:
                   name: version
                   type: BIGINT
+              - column:
+                  name: author
+                  type: VARCHAR(255)
