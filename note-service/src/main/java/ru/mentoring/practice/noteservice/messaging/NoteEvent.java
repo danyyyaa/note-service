@@ -1,10 +1,12 @@
 package ru.mentoring.practice.noteservice.messaging;
 
+import lombok.Builder;
 import ru.mentoring.practice.noteservice.enums.NoteEventType;
 
 import java.time.Instant;
 import java.util.UUID;
 
+@Builder
 public record NoteEvent(
         UUID eventId,
         NoteEventType type,

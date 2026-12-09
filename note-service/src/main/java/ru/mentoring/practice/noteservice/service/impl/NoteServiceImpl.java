@@ -15,16 +15,20 @@ import ru.mentoring.practice.noteservice.dto.NoteStatsResponse;
 import ru.mentoring.practice.noteservice.dto.NoteUpdateRequest;
 import ru.mentoring.practice.noteservice.entity.NoteEntity;
 import ru.mentoring.practice.noteservice.entity.NoteRevisionEntity;
+import ru.mentoring.practice.noteservice.enums.NoteEventType;
 import ru.mentoring.practice.noteservice.exception.NoteLimitExceededException;
 import ru.mentoring.practice.noteservice.exception.NoteNotFoundException;
 import ru.mentoring.practice.noteservice.mapper.NoteMapper;
 import ru.mentoring.practice.noteservice.mapper.NoteRevisionMapper;
+import ru.mentoring.practice.noteservice.messaging.NoteEvent;
+import ru.mentoring.practice.noteservice.messaging.NoteEventProducer;
 import ru.mentoring.practice.noteservice.metrics.NoteMetrics;
 import ru.mentoring.practice.noteservice.property.NoteProperties;
 import ru.mentoring.practice.noteservice.repository.NoteRepository;
 import ru.mentoring.practice.noteservice.repository.NoteRevisionRepository;
 import ru.mentoring.practice.noteservice.service.NoteService;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -41,6 +45,7 @@ public class NoteServiceImpl implements NoteService {
     private final NoteRevisionRepository noteRevisionRepository;
     private final NoteRevisionMapper noteRevisionMapper;
     private final CacheManager cacheManager;
+    private final NoteEventProducer noteEventProducer;
 
     @Override
     public NoteEntity findById(UUID id) {
@@ -54,9 +59,22 @@ public class NoteServiceImpl implements NoteService {
         validateNoteCount();
 
         NoteEntity entity = noteMapper.toEntity(request);
+
+        NoteEntity savedEntity = noteRepository.save(entity);
+
         noteMetrics.incrementCreated();
 
-        return noteRepository.save(entity);
+        NoteEvent noteEvent = NoteEvent.builder()
+                .eventId(UUID.randomUUID())
+                .type(NoteEventType.CREATED)
+                .noteId(savedEntity.getId())
+                .author(savedEntity.getAuthor())
+                .occurredAt(Instant.now())
+                .build();
+
+        noteEventProducer.send(noteEvent);
+
+        return savedEntity;
     }
 
     @Override
@@ -91,6 +109,16 @@ public class NoteServiceImpl implements NoteService {
         noteRepository.deleteById(id);
 
         cacheManager.getCache("authorStats").evict(note.getAuthor());
+
+        NoteEvent noteEvent = NoteEvent.builder()
+                .eventId(UUID.randomUUID())
+                .type(NoteEventType.DELETED)
+                .noteId(note.getId())
+                .author(note.getAuthor())
+                .occurredAt(Instant.now())
+                .build();
+
+        noteEventProducer.send(noteEvent);
     }
 
     @Override
@@ -99,10 +127,19 @@ public class NoteServiceImpl implements NoteService {
         NoteEntity entity = findById(id);
 
         NoteRevisionEntity revision = noteRevisionMapper.toEntity(entity);
-
         noteRevisionRepository.save(revision);
 
         noteMapper.updateEntity(request, entity);
+
+        NoteEvent noteEvent = NoteEvent.builder()
+                .eventId(UUID.randomUUID())
+                .type(NoteEventType.UPDATED)
+                .noteId(entity.getId())
+                .author(entity.getAuthor())
+                .occurredAt(Instant.now())
+                .build();
+
+        noteEventProducer.send(noteEvent);
 
         return entity;
     }
