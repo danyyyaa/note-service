@@ -1,25 +1,25 @@
 services:
 
-#  note-service:
-#    build:
-#      context: ./note-service
-#      dockerfile: Dockerfile
-#    container_name: note-service
-#    ports:
-#      - "8081:8081"
-#    depends_on:
-#      notes-postgres-db:
-#        condition: service_healthy
-#    restart: 'no'
-#
-#  gateway-service:
-#    build:
-#      context: ./gateway-service
-#      dockerfile: Dockerfile
-#    container_name: gateway-service
-#    ports:
-#      - "8080:8080"
-#    restart: 'no'
+  note-service:
+    build:
+      context: ./note-service
+      dockerfile: Dockerfile
+    container_name: note-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      notes-postgres-db:
+        condition: service_healthy
+    restart: 'no'
+
+  gateway-service:
+    build:
+      context: ./gateway-service
+      dockerfile: Dockerfile
+    container_name: gateway-service
+    ports:
+      - "8080:8080"
+    restart: 'no'
 
   zipkin:
     image: openzipkin/zipkin:latest
