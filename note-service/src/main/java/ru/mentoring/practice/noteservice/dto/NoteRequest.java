@@ -8,10 +8,6 @@ public record NoteRequest(
         String text,
 
         @NotBlank
-        String title,
-
-        @NotBlank
-        String author
-
+        String title
 ) {
 }

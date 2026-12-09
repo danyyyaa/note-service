@@ -1,3 +1,7 @@
+jwt:
+  secret: q7VnK2mP9xR4sT8wY3aB6cD1eF5gH0jLkM9pQ2uX4zA=
+  expiration: 3600000
+
 app:
   clickhouse:
     datasource:
