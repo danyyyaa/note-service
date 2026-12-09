@@ -4,27 +4,23 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.client.RestTestClient;
-import org.testcontainers.postgresql.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import ru.mentoring.practice.noteservice.AbstractIntegrationTest;
 
 @SpringBootTest
 @Testcontainers
+@ActiveProfiles("test")
 @AutoConfigureRestTestClient
-class HistoryControllerIntegrationTest {
+class HistoryControllerIntegrationTest extends AbstractIntegrationTest {
 
     private static final String NOTE_ID =
             "11111111-1111-1111-1111-111111111111";
 
     @Autowired
     private RestTestClient restTestClient;
-
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17-alpine");
 
     @Test
     @Sql({
