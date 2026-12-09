@@ -1,17 +1,20 @@
 package ru.mentoring.practice.noteservice.controller;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
-import org.springframework.test.web.servlet.client.RestTestClient;
-import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import ru.mentoring.practice.noteservice.dto.NoteResponse;
 import tools.jackson.databind.ObjectMapper;
 
@@ -19,51 +22,61 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @Testcontainers
-@AutoConfigureRestTestClient
+@AutoConfigureMockMvc
 class NoteControllerIntegrationTest {
 
     private static final String NOTE_ID =
             "11111111-1111-1111-1111-111111111111";
 
     @Autowired
-    private RestTestClient restTestClient;
+    private MockMvc mockMvc;
 
     @Autowired
+    @Qualifier("postgresJdbcTemplate")
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     @Container
     @ServiceConnection
     static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17-alpine");
 
-    @Autowired
-    private ObjectMapper objectMapper;
+    private String token;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        token = obtainToken();
+    }
 
     @Test
     @Sql("/sql/cleanup.sql")
-    void shouldCreateNote() {
+    void shouldCreateNote() throws Exception {
+
         String request = """
-            {
-                "title": "Test title",
-                "text": "Test text",
-                "author": "Danil"
-            }
-            """;
+                {
+                    "title": "Test title",
+                    "text": "Test text"
+                }
+                """;
 
-        byte[] response = restTestClient.post()
-                .uri("/notes")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(request)
-                .exchange()
-                .expectStatus().isCreated()
-                .expectHeader().exists("Location")
-                .expectBody()
-                .returnResult()
-                .getResponseBody();
+        MvcResult result = mockMvc.perform(post("/notes")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isCreated())
+                .andExpect(header().exists("Location"))
+                .andReturn();
 
-        NoteResponse note = objectMapper.readValue(response, NoteResponse.class);
+        NoteResponse note = objectMapper.readValue(
+                result.getResponse().getContentAsString(),
+                NoteResponse.class
+        );
 
         Map<String, Object> dbNote = jdbcTemplate.queryForMap(
                 "SELECT * FROM notes WHERE id = ?",
@@ -72,49 +85,45 @@ class NoteControllerIntegrationTest {
 
         assertEquals("Test title", dbNote.get("title"));
         assertEquals("Test text", dbNote.get("text"));
-        assertEquals("Danil", dbNote.get("author"));
+        assertEquals("danil", dbNote.get("author"));
     }
 
     @Test
     @Sql({"/sql/cleanup.sql", "/sql/insert-note.sql"})
-    void shouldGetNote() {
-        restTestClient.get()
-                .uri("/notes/{id}", NOTE_ID)
-                .exchange()
-                .expectStatus().isOk()
-                .expectBody()
-                .jsonPath("$.id").isEqualTo(NOTE_ID)
-                .jsonPath("$.title").isEqualTo("Test title")
-                .jsonPath("$.text").isEqualTo("Test text")
-                .jsonPath("$.author").isEqualTo("Danil");
+    void shouldGetNote() throws Exception {
+
+        mockMvc.perform(get("/notes/{id}", NOTE_ID)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(NOTE_ID))
+                .andExpect(jsonPath("$.title").value("Test title"))
+                .andExpect(jsonPath("$.text").value("Test text"))
+                .andExpect(jsonPath("$.author").value("danil"));
     }
 
     @Test
     @Sql("/sql/cleanup.sql")
-    void shouldImportNotes() {
-        String request = """
-            [
-                {
-                    "title": "First note",
-                    "text": "First text",
-                    "author": "Danil"
-                },
-                {
-                    "title": "Second note",
-                    "text": "Second text",
-                    "author": "Danil"
-                }
-            ]
-            """;
+    void shouldImportNotes() throws Exception {
 
-        restTestClient.post()
-                .uri("/notes/import")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(request)
-                .exchange()
-                .expectStatus().isCreated()
-                .expectBody()
-                .jsonPath("$.length()").isEqualTo(2);
+        String request = """
+                [
+                    {
+                        "title": "First note",
+                        "text": "First text"
+                    },
+                    {
+                        "title": "Second note",
+                        "text": "Second text"
+                    }
+                ]
+                """;
+
+        mockMvc.perform(post("/notes/import")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.length()").value(2));
 
         Integer count = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM notes",
@@ -126,7 +135,7 @@ class NoteControllerIntegrationTest {
         Integer danilNotes = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM notes WHERE author = ?",
                 Integer.class,
-                "Danil"
+                "danil"
         );
 
         assertEquals(2, danilNotes);
@@ -143,11 +152,11 @@ class NoteControllerIntegrationTest {
 
     @Test
     @Sql({"/sql/cleanup.sql", "/sql/insert-note.sql"})
-    void shouldDeleteNote() {
-        restTestClient.delete()
-                .uri("/notes/{id}", NOTE_ID)
-                .exchange()
-                .expectStatus().isNoContent();
+    void shouldDeleteNote() throws Exception {
+
+        mockMvc.perform(delete("/notes/{id}", NOTE_ID)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isNoContent());
 
         Integer count = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM notes WHERE id = ?",
@@ -160,23 +169,22 @@ class NoteControllerIntegrationTest {
 
     @Test
     @Sql({"/sql/cleanup.sql", "/sql/insert-note.sql"})
-    void shouldUpdateNote() {
-        String request = """
-            {
-                "title": "Updated title",
-                "text": "Updated text"
-            }
-            """;
+    void shouldUpdateNote() throws Exception {
 
-        restTestClient.put()
-                .uri("/notes/{id}", NOTE_ID)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(request)
-                .exchange()
-                .expectStatus().isOk()
-                .expectBody()
-                .jsonPath("$.title").isEqualTo("Updated title")
-                .jsonPath("$.text").isEqualTo("Updated text");
+        String request = """
+                {
+                    "title": "Updated title",
+                    "text": "Updated text"
+                }
+                """;
+
+        mockMvc.perform(put("/notes/{id}", NOTE_ID)
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Updated title"))
+                .andExpect(jsonPath("$.text").value("Updated text"));
 
         Map<String, Object> dbNote = jdbcTemplate.queryForMap(
                 "SELECT * FROM notes WHERE id = ?",
@@ -185,7 +193,7 @@ class NoteControllerIntegrationTest {
 
         assertEquals("Updated title", dbNote.get("title"));
         assertEquals("Updated text", dbNote.get("text"));
-        assertEquals("Danil", dbNote.get("author"));
+        assertEquals("danil", dbNote.get("author"));
 
         Integer revisionsCount = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM note_revisions WHERE note_id = ?",
@@ -214,16 +222,35 @@ class NoteControllerIntegrationTest {
 
     @Test
     @Sql({"/sql/cleanup.sql", "/sql/insert-note.sql"})
-    void shouldGetStatsByAuthor() {
-        restTestClient.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/notes/stats")
-                        .queryParam("author", "Danil")
-                        .build())
-                .exchange()
-                .expectStatus().isOk()
-                .expectBody()
-                .jsonPath("$.totalNotes").isEqualTo(1)
-                .jsonPath("$.lastNoteDate").exists();
+    void shouldGetStatsByAuthor() throws Exception {
+
+        mockMvc.perform(get("/notes/stats")
+                        .header("Authorization", "Bearer " + token)
+                        .param("author", "danil"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalNotes").value(1))
+                .andExpect(jsonPath("$.lastNoteDate").exists());
+    }
+
+    private String obtainToken() throws Exception {
+
+        String request = """
+                {
+                    "username": "danil",
+                    "password": "password1"
+                }
+                """;
+
+        MvcResult result = mockMvc.perform(post("/auth/token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String response = result.getResponse().getContentAsString();
+
+        return objectMapper.readTree(response)
+                .get("token")
+                .asText();
     }
 }
