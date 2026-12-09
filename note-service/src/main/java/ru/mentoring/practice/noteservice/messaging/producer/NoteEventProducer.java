@@ -1,8 +1,9 @@
-package ru.mentoring.practice.noteservice.messaging;
+package ru.mentoring.practice.noteservice.messaging.producer;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
+import ru.mentoring.practice.noteservice.messaging.event.NoteEvent;
 
 @Component
 @RequiredArgsConstructor

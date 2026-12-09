@@ -1,4 +1,4 @@
-package ru.mentoring.practice.noteservice.messaging;
+package ru.mentoring.practice.noteservice.messaging.event;
 
 import lombok.Builder;
 import ru.mentoring.practice.noteservice.enums.NoteEventType;
