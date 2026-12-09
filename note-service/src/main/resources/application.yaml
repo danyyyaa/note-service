@@ -1,3 +1,11 @@
+app:
+  clickhouse:
+    datasource:
+      url: jdbc:clickhouse://localhost:8123/notes
+      username: default
+      password: ""
+      driver-class-name: com.clickhouse.jdbc.ClickHouseDriver
+
 spring:
   application:
     name: note-service
@@ -35,7 +43,6 @@ spring:
         enable.idempotence: true
 
     consumer:
-      group-id: note-event-log-consumer
       auto-offset-reset: earliest
 
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer

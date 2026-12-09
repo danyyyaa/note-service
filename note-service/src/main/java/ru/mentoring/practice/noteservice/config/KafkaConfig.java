@@ -42,6 +42,6 @@ public class KafkaConfig {
                                 )
                 );
 
-        return new DefaultErrorHandler(recoverer, new FixedBackOff(1000L, 1L));
+        return new DefaultErrorHandler(recoverer, new FixedBackOff(1000L, 2L));
     }
 }

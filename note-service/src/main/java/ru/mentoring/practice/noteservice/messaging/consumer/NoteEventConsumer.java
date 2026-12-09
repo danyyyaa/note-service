@@ -18,7 +18,10 @@ public class NoteEventConsumer {
     private final NoteEventRepository repository;
     private final Tracer tracer;
 
-    @KafkaListener(topics = "note-events")
+    @KafkaListener(
+            topics = "note-events",
+            groupId = "note-event-mongodb-consumer"
+    )
     public void consume(NoteEvent event) {
         log.info("Received event: {}", event);
 
