@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
+import ru.mentoring.practice.noteservice.enums.NoteEventStatus;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -19,7 +20,7 @@ import java.util.UUID;
 public class NoteEventDocument {
 
     @Id
-    private String id;
+    private UUID id;
 
     @Indexed(unique = true)
     private UUID eventId;
@@ -32,7 +33,7 @@ public class NoteEventDocument {
 
     private Instant occurredAt;
 
-    private String status;
+    private NoteEventStatus status;
 
     private String traceId;
 }
