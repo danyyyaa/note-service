@@ -58,3 +58,7 @@ docker compose up -d
 ```
 
 Настройки подключения к базам данных, Kafka и другим компонентам задаются через конфигурацию приложения.
+
+
+
+<img width="442" height="812" alt="image" src="https://github.com/user-attachments/assets/b021f1c5-445d-4c81-a554-c2e8acdc8723" />
