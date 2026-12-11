@@ -4,9 +4,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.testcontainers.junit.jupiter.Testcontainers;
 import ru.mentoring.practice.noteservice.entity.NoteEntity;
 import ru.mentoring.practice.noteservice.entity.NoteRevisionEntity;
 import ru.mentoring.practice.noteservice.mapper.NoteRevisionMapper;
@@ -24,8 +26,10 @@ import java.util.concurrent.TimeUnit;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 
+@Testcontainers
+@ActiveProfiles("test")
 @SpringBootTest
-class NoteOptimisticLockTest {
+class NoteOptimisticLockTest extends AbstractIntegrationTest {
 
     @Autowired
     private NoteRepository noteRepository;

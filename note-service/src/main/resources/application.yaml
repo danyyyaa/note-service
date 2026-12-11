@@ -1,3 +1,19 @@
+jwt:
+  secret: q7VnK2mP9xR4sT8wY3aB6cD1eF5gH0jLkM9pQ2uX4zA=
+  expiration: 3600000
+
+app:
+  clickhouse:
+    datasource:
+      url: jdbc:clickhouse://localhost:8123/notes
+      username: default
+      password: ""
+      driver-class-name: com.clickhouse.jdbc.ClickHouseDriver
+  jobs:
+    note-event-processing:
+      fixed-rate: 60000
+      batch-size: 5
+
 spring:
   application:
     name: note-service
@@ -11,12 +27,46 @@ spring:
     username: postgres
     password: postgres
 
+  mongodb:
+    uri: mongodb://localhost:27017/notes
+    representation:
+      uuid: standard
+
   jpa:
     hibernate:
       ddl-auto: validate
 
   liquibase:
     change-log: ./db/changelog/changelog-master.yml
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+      acks: all
+      properties:
+        enable.idempotence: true
+
+    consumer:
+      auto-offset-reset: earliest
+
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.value.default.type: ru.mentoring.practice.noteservice.messaging.event.NoteEvent
+        spring.json.trusted.packages: ru.mentoring.practice.noteservice.messaging
+        spring.json.use.type.headers: false
+
+    listener:
+      observation-enabled: true
+
+    template:
+      observation-enabled: true
 
 server:
   port: 8081

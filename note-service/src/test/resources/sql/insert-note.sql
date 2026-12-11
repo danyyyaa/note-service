@@ -3,7 +3,7 @@ VALUES (
            '11111111-1111-1111-1111-111111111111',
            'Test title',
            'Test text',
-           'Danil',
+           'danil',
            NOW(),
            NOW(),
            0

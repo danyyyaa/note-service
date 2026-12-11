@@ -8,11 +8,16 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import ru.mentoring.practice.noteservice.dto.NoteRequest;
 import ru.mentoring.practice.noteservice.entity.NoteEntity;
 import ru.mentoring.practice.noteservice.exception.NoteLimitExceededException;
 import ru.mentoring.practice.noteservice.exception.NoteNotFoundException;
 import ru.mentoring.practice.noteservice.mapper.NoteMapper;
+import ru.mentoring.practice.noteservice.messaging.event.NoteEvent;
+import ru.mentoring.practice.noteservice.messaging.producer.NoteEventProducer;
 import ru.mentoring.practice.noteservice.metrics.NoteMetrics;
 import ru.mentoring.practice.noteservice.property.NoteProperties;
 import ru.mentoring.practice.noteservice.repository.NoteRepository;
@@ -47,6 +52,9 @@ class NoteServiceImplTest {
 
     @InjectMocks
     private NoteServiceImpl noteService;
+
+    @Mock
+    private NoteEventProducer noteEventProducer;
 
     @Mock
     private CacheManager cacheManager;
@@ -93,13 +101,21 @@ class NoteServiceImplTest {
         when(noteMapper.toEntity(noteRequest)).thenReturn(noteEntity);
         when(noteRepository.save(noteEntity)).thenReturn(noteEntity);
 
-        NoteEntity result = noteService.save(noteRequest);
+        setUpAuthentication("danil");
 
-        assertThat(result).isSameAs(noteEntity);
+        try {
+            NoteEntity result = noteService.save(noteRequest);
 
-        verify(noteMapper).toEntity(noteRequest);
-        verify(noteMetrics).incrementCreated();
-        verify(noteRepository).save(noteEntity);
+            assertThat(result).isSameAs(noteEntity);
+            assertThat(noteEntity.getAuthor()).isEqualTo("danil");
+
+            verify(noteMapper).toEntity(noteRequest);
+            verify(noteMetrics).incrementCreated();
+            verify(noteRepository).save(noteEntity);
+            verify(noteEventProducer).send(any(NoteEvent.class));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
 
     @Test
@@ -122,13 +138,21 @@ class NoteServiceImplTest {
         when(noteMapper.toEntity(noteRequest)).thenReturn(noteEntity);
         when(noteRepository.save(noteEntity)).thenReturn(noteEntity);
 
-        NoteEntity result = noteService.save(noteRequest);
+        setUpAuthentication("danil");
 
-        assertThat(result).isSameAs(noteEntity);
+        try {
+            NoteEntity result = noteService.save(noteRequest);
 
-        verify(noteRepository, never()).count();
-        verify(noteMetrics).incrementCreated();
-        verify(noteRepository).save(noteEntity);
+            assertThat(result).isSameAs(noteEntity);
+            assertThat(noteEntity.getAuthor()).isEqualTo("danil");
+
+            verify(noteRepository, never()).count();
+            verify(noteMetrics).incrementCreated();
+            verify(noteEventProducer).send(any(NoteEvent.class));
+            verify(noteRepository).save(noteEntity);
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
 
     @Test
@@ -137,7 +161,7 @@ class NoteServiceImplTest {
 
         NoteEntity note = new NoteEntity();
         note.setId(id);
-        note.setAuthor("Danil");
+        note.setAuthor("danil");
 
         when(noteRepository.findById(id))
                 .thenReturn(Optional.of(note));
@@ -145,12 +169,18 @@ class NoteServiceImplTest {
         when(cacheManager.getCache("authorStats"))
                 .thenReturn(authorStatsCache);
 
-        noteService.deleteById(id);
+        setUpAuthentication("danil");
 
-        verify(noteRepository).findById(id);
-        verify(noteRepository).deleteById(id);
-        verify(cacheManager).getCache("authorStats");
-        verify(authorStatsCache).evict("Danil");
+        try {
+            noteService.deleteById(id);
+
+            verify(noteRepository).findById(id);
+            verify(noteRepository).deleteById(id);
+            verify(cacheManager).getCache("authorStats");
+            verify(authorStatsCache).evict("danil");
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
 
     @Test
@@ -173,5 +203,15 @@ class NoteServiceImplTest {
 
         assertThat(result).isSameAs(notes);
         verify(noteRepository).findAll();
+    }
+
+    private void setUpAuthentication(String username) {
+        var authentication = new UsernamePasswordAuthenticationToken(
+                username,
+                null,
+                List.of(new SimpleGrantedAuthority("ROLE_USER"))
+        );
+
+        SecurityContextHolder.getContext().setAuthentication(authentication);
     }
 }
